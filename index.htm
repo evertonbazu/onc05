@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONC - PARTE 5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0c0a1a;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.1) 1px, transparent 0);
+            background-size: 20px 20px;
+            touch-action: manipulation;
+            overflow-y: auto;
+        }
+        .main-container {
+            background: linear-gradient(170deg, #1e1b4b 0%, #0c0a1a 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .option-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s;
+            border-bottom-width: 4px;
+        }
+        .option-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .option-button:active {
+            transform: translateY(-1px);
+        }
+        #feedback {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .screen {
+            min-height: 100vh;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .video-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            background: #000; 
+            border-radius: 1rem; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .video-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .loader {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #a78bfa;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="main-container">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="login-screen" class="screen">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full text-center text-white">
+            <div id="login-form">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Acessar Jogo</h1>
+                <p class="text-violet-200 mt-4">Digite seu código e senha para entrar.</p>
+                <input type="text" id="login-code" placeholder="Seu código" class="mt-8 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <input type="password" id="login-password" placeholder="Sua senha" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <button id="login-button" class="mt-6 w-full bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:shadow-purple-500/50 transition flex items-center justify-center option-button border-purple-700">
+                    <span class="button-text">Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="login-message" class="text-red-400 mt-4 h-5"></p>
+                <div class="flex space-x-2 mt-2">
+                    <button id="go-to-register" class="w-1/2 text-violet-300 hover:underline">Não tenho cadastro</button>
+                    <button id="view-ranking-button" class="w-1/2 text-violet-300 hover:underline">Ver Ranking</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Criar Cadastro</h1>
+                <p class="text-violet-200 mt-4">Preencha seus dados para criar um acesso.</p>
+                <input type="text" id="register-name" placeholder="Nome Completo" class="mt-8 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <select id="register-class" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                    <option value="" class="text-black">Selecione sua turma</option>
+                    <option value="5º Ano A" class="text-black">5º Ano A</option>
+                    <option value="5º Ano B" class="text-black">5º Ano B</option>
+                </select>
+                <input type="text" id="register-code" placeholder="Crie um código de acesso" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <input type="password" id="register-password" placeholder="Crie uma senha" class="mt-4 w-full text-xl p-3 rounded-xl border-2 border-violet-400 bg-white/10 placeholder-violet-300">
+                <button id="register-button" class="mt-6 w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:shadow-green-500/50 transition flex items-center justify-center option-button border-green-700">
+                    <span class="button-text">Cadastrar e Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="register-message" class="text-red-400 mt-4 h-5"></p>
+                <button id="back-to-login" class="mt-2 text-violet-300 hover:underline">Já tenho cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vídeo -->
+    <div id="video-screen" class="screen hidden">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center text-white">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-violet-300">Vamos aprender!</h2>
+            <p class="text-base sm:text-lg text-violet-200 mt-2 mb-4">Assista ao vídeo para revisar e ganhar até 1000 pontos!</p>
+            <div class="mb-4 bg-white/10 rounded-full px-6 py-2 inline-block">
+                <span class="text-2xl font-semibold text-violet-200">Pontos: <span class="score-display">0</span></span>
+            </div>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            <button id="continue-btn" class="mt-8 w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-xl shadow-lg transition transform hover:shadow-green-500/50 opacity-50 cursor-not-allowed option-button border-green-700" disabled>
+                Ir para o Jogo!
+            </button>
+            <button id="skip-video-btn" class="mt-2 text-gray-400 hover:text-gray-200 hover:underline">Pular vídeo (não ganha pontos)</button>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo (Quiz) -->
+    <div id="game-screen" class="screen hidden">
+        <div class="w-full max-w-4xl">
+             <header class="text-center mb-4 sm:mb-8 w-full">
+                 <div class="flex justify-center items-center w-full">
+                     <div class="glass-card rounded-full px-4 sm:px-6 py-2">
+                         <span class="text-xl sm:text-2xl font-semibold text-violet-200">Pontos: <span class="score-display">0</span></span>
+                     </div>
+                 </div>
+                 <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4" style="text-shadow: 0 0 15px rgba(167, 139, 250, 0.7);">
+                     ONC - PARTE 5
+                 </h1>
+                  <p class="text-lg sm:text-xl text-violet-300 mt-2">Olá, <span id="player-firstname"></span>! Escolha a resposta certa.</p>
+             </header>
+            <main class="w-full glass-card p-6 sm:p-8 rounded-2xl shadow-xl text-center">
+                <div id="question-container" class="mb-6 sm:mb-8 text-xl sm:text-2xl md:text-3xl font-semibold text-white min-h-[6rem] flex items-center justify-center">
+                    <!-- A pergunta aparecerá aqui -->
+                </div>
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- As opções aparecerão aqui -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Tela Final (Game Over) -->
+    <div id="end-screen" class="screen hidden">
+        <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center my-8 text-white">
+            <div id="end-screen-content">
+                <h1 class="text-3xl sm:text-4xl font-bold text-violet-300">Fim de Jogo!</h1>
+                <p id="final-message" class="text-lg text-violet-200 mt-4 font-semibold"></p>
+                <p id="bonus-message" class="text-lg text-green-400 mt-2 font-semibold"></p>
+                <div class="flex justify-center items-center my-6 text-violet-200">
+                    <div class="text-xl"><strong>Pontos:</strong> <span id="final-score">0</span></div>
+                </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-violet-300 mt-6 mb-4">Ranking (Top 100)</h2>
+            <div class="overflow-y-auto h-64 bg-white/5 rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-white/10 sticky top-0">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Nome</th>
+                            <th class="p-2">Pontos</th>
+                            <th class="p-2">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr><td colspan="4" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again-button" class="mt-8 w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:shadow-yellow-500/50 transition option-button border-yellow-700">
+                Jogar Novamente
+            </button>
+            <button id="back-from-ranking-button" class="mt-8 w-full bg-gray-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-gray-600 transition hidden option-button border-gray-700">
+                Voltar
+            </button>
+        </div>
+    </div>
+
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center"></div>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvzdtou17UCu8lmOFg9fxVEaLg1FnWcvexCYUZzqNLcUhiE6mZW_OkxeeI874AXZRT/exec';
+        const NOME_DESTE_JOGO = "ONC - PARTE 5";
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const continueBtn = document.getElementById('continue-btn');
+        const skipVideoBtn = document.getElementById('skip-video-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginCodeInput = document.getElementById('login-code');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const goToRegisterButton = document.getElementById('go-to-register');
+        const registerForm = document.getElementById('register-form');
+        const registerNameInput = document.getElementById('register-name');
+        const registerClassInput = document.getElementById('register-class');
+        const registerCodeInput = document.getElementById('register-code');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerButton = document.getElementById('register-button');
+        const registerMessage = document.getElementById('register-message');
+        const backToLoginButton = document.getElementById('back-to-login');
+        const playerFirstNameEl = document.getElementById('player-firstname');
+        const finalMessageEl = document.getElementById('final-message');
+        const viewRankingButton = document.getElementById('view-ranking-button');
+        const backFromRankingButton = document.getElementById('back-from-ranking-button');
+        const playAgainButton = document.getElementById('play-again-button');
+        const endScreenContent = document.getElementById('end-screen-content');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const bonusMessageEl = document.getElementById('bonus-message');
+
+        // --- ESTADO DO JOGO ---
+        let score = 0;
+        let startTime;
+        let loggedInUser = null;
+        let videoPointsInvalidated = false;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+
+        // --- BANCO DE PERGUNTAS COM EXPLICAÇÕES E PONTOS ---
+        const questions = [
+            {
+                question: 'Qual é a principal função dos produtores em um ecossistema?',
+                options: ['Caçar outros animais para se alimentar.', 'Transformar luz solar em alimento.', 'Limpar o ambiente de restos de seres vivos.', 'Comer plantas e servir de alimento para carnívoros.', 'Mover-se de um lugar para outro em busca de comida.'],
+                answer: 'Transformar luz solar em alimento.',
+                explanation: 'Os produtores, como as plantas e algas, são capazes de criar seu próprio alimento (açúcar) usando a energia da luz do sol através de um processo chamado fotossíntese.',
+                points: 20
+            },
+            {
+                question: 'Qual dos seres vivos abaixo é um exemplo de produtor na cadeia alimentar?',
+                options: ['Leão.', 'Vaca.', 'Fungo.', 'Árvore.', 'Cobra.'],
+                answer: 'Árvore.',
+                explanation: 'Árvores são plantas e, como todos os produtores, realizam a fotossíntese, usando a luz do sol para produzir seu próprio alimento.',
+                points: 10
+            },
+            {
+                question: 'Em uma cadeia alimentar, os consumidores primários são aqueles que:',
+                options: ['Comem apenas carne de outros animais.', 'Produzem seu próprio alimento através da luz solar.', 'Se alimentam de plantas.', 'Decompõem a matéria orgânica morta.', 'Comem outros carnívoros.'],
+                answer: 'Se alimentam de plantas.',
+                explanation: 'Consumidores primários são chamados de herbívoros, pois obtêm sua energia comendo plantas, algas ou outras formas de produtores.',
+                points: 10
+            },
+            {
+                question: 'Qual o papel principal dos decompositores, como fungos e bactérias, na natureza?',
+                options: ['Caçar pequenos animais para o alimento.', 'Fazer fotossíntese para liberar oxigênio.', 'Reciclar a matéria orgânica morta, devolvendo nutrientes ao solo.', 'Comer plantas e frutos para sobreviver.', 'Aquecer o planeta com seus processos metabólicos.'],
+                answer: 'Reciclar a matéria orgânica morta, devolvendo nutrientes ao solo.',
+                explanation: 'Os decompositores são essenciais para "limpar" a natureza, transformando restos de plantas e animais em nutrientes que podem ser usados novamente pelos produtores.',
+                points: 20
+            },
+            {
+                question: 'Em uma cadeia alimentar simples, qual é a ordem correta dos níveis tróficos?',
+                options: ['Consumidor → Produtor → Decompositor.', 'Produtor → Decompositor → Consumidor.', 'Decompositor → Consumidor → Produtor.', 'Produtor → Consumidor → Decompositor.', 'Consumidor → Decompositor → Produtor.'],
+                answer: 'Produtor → Consumidor → Decompositor.',
+                explanation: 'Os produtores criam o alimento, os consumidores (primários, secundários, terciários) o consomem, e os decompositores reciclam a matéria de todos os organismos mortos, completando o ciclo.',
+                points: 20
+            },
+            {
+                question: 'Uma cadeia alimentar representa:',
+                options: ['A quantidade de água em um ecossistema.', 'Apenas a interação entre animais de uma mesma espécie.', 'O caminho da energia e dos nutrientes entre os seres vivos.', 'Somente os animais que comem plantas.', 'A cor dos animais em um determinado habitat.'],
+                answer: 'O caminho da energia e dos nutrientes entre os seres vivos.',
+                explanation: 'A cadeia alimentar ilustra como a energia (que vem do Sol) e os nutrientes são transferidos de um ser vivo para outro através da alimentação.',
+                points: 10
+            },
+            {
+                question: 'No exemplo "Grama → Vaca → Ser Humano", a vaca é um(a):',
+                options: ['Produtor.', 'Consumidor secundário.', 'Decompositor.', 'Consumidor primário.', 'Consumidor terciário.'],
+                answer: 'Consumidor primário.',
+                explanation: 'A vaca se alimenta da grama (produtor), sendo, portanto, um consumidor primário (herbívero).',
+                points: 10
+            },
+            {
+                question: 'Qual a diferença principal entre uma cadeia alimentar e uma teia alimentar?',
+                options: ['A teia alimentar mostra apenas animais carnívoros.', 'A cadeia é um caminho direto, e a teia é uma rede complexa de várias cadeias.', 'A cadeia alimentar inclui decompositores, e a teia não.', 'A teia alimentar tem menos seres vivos que a cadeia.', 'A cadeia é mais realista que a teia.'],
+                answer: 'A cadeia é um caminho direto, e a teia é uma rede complexa de várias cadeias.',
+                explanation: 'A cadeia alimentar é uma sequência linear e simplificada de "quem come quem", enquanto a teia alimentar é uma representação mais realista das múltiplas interconexões e opções alimentares na natureza.',
+                points: 20
+            },
+            {
+                question: 'A "Regra dos 10%" no fluxo de energia de uma cadeia alimentar significa que:',
+                options: ['Apenas 10% dos animais sobrevivem a cada nível trófico.', '10% da energia é perdida a cada transferência entre os níveis tróficos.', 'Aproximadamente 10% da energia é transferida de um nível trófico para o próximo.', 'As plantas capturam apenas 10% da luz solar que chega até elas.', 'Os decompositores reciclam 10% da matéria orgânica morta.'],
+                answer: 'Aproximadamente 10% da energia é transferida de um nível trófico para o próximo.',
+                explanation: 'Em cada passagem de um ser vivo para outro na cadeia alimentar, cerca de 90% da energia é gasta em processos metabólicos ou perdida como calor, sobrando apenas cerca de 10% para o próximo nível.',
+                points: 30
+            },
+            {
+                question: 'Por que a pirâmide de energia é sempre representada com uma base larga e um topo estreito?',
+                options: ['Porque há mais espécies de animais no topo da cadeia.', 'Porque os produtores são menores em tamanho que os consumidores.', 'Porque a quantidade de energia diminui a cada nível trófico, começando com muita nos produtores.', 'Porque há mais água na base da pirâmide.', 'Porque a base da pirâmide representa os decompositores.'],
+                answer: 'Porque a quantidade de energia diminui a cada nível trófico, começando com muita nos produtores.',
+                explanation: 'Os produtores formam a base com a maior quantidade de energia. Como aproximadamente 90% da energia é perdida em cada transferência, os níveis superiores (consumidores) terão progressivamente menos energia, estreitando a pirâmide.',
+                points: 30
+            },
+            {
+                question: 'Qual é a fonte primária de energia para praticamente todos os ecossistemas na Terra?',
+                options: ['A energia liberada pelos decompositores.', 'O calor gerado por vulcões.', 'A luz e o calor do Sol.', 'A energia armazenada nos combustíveis fósseis.', 'O movimento dos ventos nas camadas da atmosfera.'],
+                answer: 'A luz e o calor do Sol.',
+                explanation: 'O Sol é a fonte fundamental de energia, que é capturada pelos produtores (plantas, algas) através da fotossíntese, iniciando o fluxo de energia nos ecossistemas.',
+                points: 10
+            },
+            {
+                question: 'O que as plantas fazem com a energia do Sol durante a fotossíntese?',
+                options: ['Transformam-na em calor para aquecer o ambiente.', 'Usam-na para se mover e procurar alimento.', 'Convertem-na em alimento (açúcar) e liberam oxigênio.', 'Armazenam-na para sempre em suas raízes.', 'Mandam-na de volta para o espaço sideral.'],
+                answer: 'Convertem-na em alimento (açúcar) e liberam oxigênio.',
+                explanation: 'Na fotossíntese, as plantas utilizam a luz solar, o gás carbônico e a água para produzir glicose (seu alimento) e liberam oxigênio como um subproduto.',
+                points: 20
+            },
+            {
+                question: 'Em que forma a energia do Sol chega à Terra?',
+                options: ['Somente como calor intenso.', 'Somente como ventos fortes.', 'Como luz e radiação térmica (calor).', 'Como água e gás carbônico.', 'Como energia elétrica.'],
+                answer: 'Como luz e radiação térmica (calor).',
+                explanation: 'A energia solar nos alcança na forma de luz visível e outras ondas eletromagnéticas, incluindo a radiação térmica que percebemos como calor.',
+                points: 10
+            },
+            {
+                question: 'Além de produzir seu próprio alimento, o que as plantas liberam para o ambiente como "bônus" da fotossíntese?',
+                options: ['Gás carbônico.', 'Metano.', 'Água em excesso.', 'Oxigênio.', 'Nutrientes para o solo.'],
+                answer: 'Oxigênio.',
+                explanation: 'A liberação de oxigênio é um subproduto vital da fotossíntese, essencial para a respiração da maioria dos seres vivos do planeta.',
+                points: 10
+            },
+            {
+                question: 'Os combustíveis fósseis, como petróleo e carvão, são exemplos de que tipo de energia solar?',
+                options: ['Energia solar direta, capturada hoje.', 'Energia solar recém-armazenada na biomassa.', 'Energia solar que foi estocada há milhões de anos por seres vivos.', 'Energia solar que o Sol produz atualmente em sua superfície.', 'Energia solar que o homem transforma em eletricidade.'],
+                answer: 'Energia solar que foi estocada há milhões de anos por seres vivos.',
+                explanation: 'Petróleo, carvão e gás natural são formados a partir de restos de plantas e animais antigos que capturaram energia solar milhões de anos atrás e a armazenaram.',
+                points: 30
+            },
+            {
+                question: 'Qual é a primeira etapa do ciclo da água, onde a água líquida se transforma em vapor e sobe para a atmosfera?',
+                options: ['Condensação.', 'Precipitação.', 'Infiltração.', 'Evaporação.', 'Escoamento.'],
+                answer: 'Evaporação.',
+                explanation: 'A evaporação é o processo em que o calor do Sol faz a água líquida de oceanos, rios e lagos (e também do solo úmido) virar vapor e subir para a atmosfera.',
+                points: 10
+            },
+            {
+                question: 'Além da evaporação dos oceanos, qual processo realizado pelas plantas contribui para a umidade do ar no ciclo da água?',
+                options: ['Fotossíntese.', 'Respiração.', 'Transpiração.', 'Decomposição.', 'Polinização.'],
+                answer: 'Transpiração.',
+                explanation: 'As plantas absorvem água pelas raízes e liberam vapor d\'água para a atmosfera através de pequenas aberturas em suas folhas, contribuindo significativamente para a umidade do ar.',
+                points: 20
+            },
+            {
+                question: 'Qual processo é responsável por remover o gás carbônico (CO₂) da atmosfera no ciclo do carbono?',
+                options: ['A respiração de animais.', 'A queima de combustíveis fósseis.', 'A decomposição de seres mortos.', 'A fotossíntese das plantas.', 'A formação de vulcões.'],
+                answer: 'A fotossíntese das plantas.',
+                explanation: 'As plantas, algas e algumas bactérias usam o gás carbônico da atmosfera, juntamente com a luz solar e a água, para produzir seu alimento, retirando-o do ar.',
+                points: 20
+            },
+            {
+                question: 'O gás carbônico (CO₂) é liberado na atmosfera por quais processos naturais?',
+                options: ['Somente pela fotossíntese.', 'Pela respiração de seres vivos e pela decomposição.', 'Apenas pela água dos oceanos.', 'Somente pela fixação de nitrogênio.', 'Pela condensação das nuvens.'],
+                answer: 'Pela respiração de seres vivos e pela decomposição.',
+                explanation: 'Todos os seres vivos (plantas, animais, fungos, bactérias) liberam CO₂ através da respiração, e a decomposição da matéria orgânica morta também libera CO₂ para a atmosfera. A combustão natural (incêndios florestais) também contribui.',
+                points: 20
+            },
+            {
+                question: 'Por que as plantas não conseguem usar o nitrogênio diretamente do ar, mesmo ele sendo muito abundante?',
+                options: ['Porque o nitrogênio do ar é muito leve.', 'Porque as plantas não têm pulmões.', 'Porque o nitrogênio do ar precisa ser transformado por bactérias em uma forma que as plantas possam absorver.', 'Porque o nitrogênio só existe no fundo do oceano.', 'Porque as plantas já produzem seu próprio nitrogênio.'],
+                answer: 'Porque o nitrogênio do ar precisa ser transformado por bactérias em uma forma que as plantas possam absorver.',
+                explanation: 'O nitrogênio atmosférico (N₂) é uma molécula muito estável. Bactérias especiais no solo e nas raízes das leguminosas realizam a "fixação", convertendo-o em amônia e nitrato, formas que as plantas conseguem absorver e utilizar.',
+                points: 40
+            },
+            {
+                question: 'Os componentes bióticos de um ecossistema são:',
+                options: ['Apenas a luz do Sol e a temperatura.', 'O solo, a água e o ar.', 'Todos os seres vivos, como plantas, animais, fungos e bactérias.', 'Rochas e minerais.', 'Somente os animais predadores.'],
+                answer: 'Todos os seres vivos, como plantas, animais, fungos e bactérias.',
+                explanation: 'Componentes bióticos são todos os elementos vivos de um ecossistema, incluindo produtores, consumidores e decompositores.',
+                points: 10
+            },
+            {
+                question: 'Qual dos itens abaixo é um exemplo de componente abiótico em um ecossistema?',
+                options: ['Um coelho.', 'Uma árvore.', 'O tipo de solo.', 'Uma bactéria.', 'Uma joaninha.'],
+                answer: 'O tipo de solo.',
+                explanation: 'O solo é um fator físico-químico não vivo que influencia diretamente os seres vivos, sendo um componente abiótico.',
+                points: 10
+            },
+            {
+                question: 'Como as plantas modificam um componente abiótico essencial para a vida dos animais?',
+                options: ['Comendo pedras para criar solo.', 'Liberando oxigênio na atmosfera através da fotossíntese.', 'Aumentando a salinidade da água.', 'Diminuindo a temperatura do Sol.', 'Transformando o ar em rochas.'],
+                answer: 'Liberando oxigênio na atmosfera através da fotossíntese.',
+                explanation: 'Ao realizar a fotossíntese, as plantas produzem e liberam oxigênio, um gás abiótico fundamental para a respiração da maioria dos animais.',
+                points: 20
+            },
+            {
+                question: 'Por que a temperatura é um fator abiótico tão importante para os seres vivos?',
+                options: ['Porque ela define o sabor dos alimentos.', 'Porque ela afeta a velocidade das reações químicas dentro dos organismos e onde eles podem viver.', 'Porque faz as plantas mudarem de cor todos os dias.', 'Porque faz o Sol nascer e se pôr.', 'Porque a temperatura serve de alimento para os animais.'],
+                answer: 'Porque ela afeta a velocidade das reações químicas dentro dos organismos e onde eles podem viver.',
+                explanation: 'A temperatura influencia o metabolismo dos seres vivos (velocidade das reações químicas) e determina as condições ideais para sua sobrevivência e reprodução, definindo sua distribuição geográfica.',
+                points: 30
+            },
+            {
+                question: 'O que é um fator limitante em um ecossistema?',
+                options: ['Um animal que impede o crescimento de plantas.', 'Uma planta que impede o crescimento de outras plantas.', 'Um recurso abiótico (como água ou luz) que está escasso e limita o crescimento de uma população.', 'Apenas a presença de predadores muito grandes.', 'Um tipo de solo que tem muitas minhocas.'],
+                answer: 'Um recurso abiótico (como água ou luz) que está escasso e limita o crescimento de uma população.',
+                explanation: 'Um fator limitante é uma condição ambiental (geralmente abiótica, como falta de água, luz, nutrientes ou temperaturas extremas) que restringe o crescimento ou a distribuição de uma população de seres vivos.',
+                points: 30
+            },
+            {
+                question: 'Qual é o papel geral dos fungos e bactérias como decompositores?',
+                options: ['Produzir o oxigênio que respiramos.', 'Caçar os animais mais velhos da floresta.', 'Quebrar a matéria orgânica morta e liberar nutrientes para o ambiente.', 'Ajudar as plantas a crescerem mais rápido no ar.', 'Controlar o número de nascimentos dos animais.'],
+                answer: 'Quebrar a matéria orgânica morta e liberar nutrientes para o ambiente.',
+                explanation: 'Fungos e bactérias são os "recicladores" da natureza. Eles se alimentam de restos de plantas e animais, quebrando as moléculas complexas e devolvendo nutrientes essessenciais (como nitrogênio, fósforo e carbono) para o solo e a atmosfera, para que outros seres vivos possam usá-los.',
+                points: 20
+            },
+            {
+                question: 'O que torna os fungos, como os cogumelos, eficientes decompositores?',
+                options: ['Eles fazem fotossíntese muito bem.', 'Eles são grandes e comem tudo.', 'Eles produzem enzimas que digerem a matéria orgânica por fora, antes de absorver.', 'Eles podem voar e espalhar os nutrientes.', 'Eles se reproduzem apenas uma vez por ano.'],
+                answer: 'Eles produzem enzimas que digerem a matéria orgânica por fora, antes de absorver.',
+                explanation: 'Os fungos liberam enzimas poderosas no ambiente, que quebram as moléculas complexas dos organismos mortos em partes menores e mais simples, que eles então absorvem como alimento.',
+                points: 30
+            },
+            {
+                question: 'Uma característica importante das bactérias decompositoras é que elas são:',
+                options: ['Visíveis a olho nu e muito coloridas.', 'Abundantes e se reproduzem muito rapidamente.', 'As únicas que fazem fotossíntese no solo.', 'Encontradas apenas em ambientes muito frios.', 'Especializadas em comer rochas.'],
+                answer: 'Abundantes e se reproduzem muito rapidamente.',
+                explanation: 'As bactérias são extremamente numerosas (trilhões em um grama de solo, por exemplo) e têm uma alta taxa de reprodução, o que as torna muito eficientes em decompor grandes volumes de matéria orgânica em pouco tempo.',
+                points: 20
+            },
+            {
+                question: 'Quando um animal ou planta morre, quais partes são decompostas mais rapidamente?',
+                options: ['A madeira e os ossos.', 'As partes moles, como músculos e folhas verdes.', 'Apenas a pele e o pelo.', 'Apenas a lignina (substância dura das plantas).', 'As partes que estão mais profundas no solo.'],
+                answer: 'As partes moles, como músculos e folhas verdes.',
+                explanation: 'As bactérias e alguns fungos agem rapidamente sobre os tecidos mais macios, ricos em água e nutrientes, iniciando a decomposição em poucos dias ou semanas.',
+                points: 20
+            },
+            {
+                question: 'Qual fator ambiental geralmente acelera o processo de decomposição?',
+                options: ['Temperaturas muito frias.', 'Ausência total de oxigênio.', 'Muita secura (falta de água).', 'Temperaturas quentes e umidade.', 'Solos muito ácidos.'],
+                answer: 'Temperaturas quentes e umidade.',
+                explanation: 'Fungos e bactérias decompositores são mais ativos e se reproduzem mais rapidamente em ambientes com temperaturas quentes e umidade moderada, acelerando o processo de decomposição.',
+                points: 20
+            },
+            {
+                question: 'A decomposição é fundamental para a formação do solo fértil porque ela:',
+                options: ['Transforma as rochas em ouro.', 'Cria grandes quantidades de água pura.', 'Adiciona matéria orgânica (húmus) que melhora a estrutura e retém água e nutrientes.', 'Impede que as plantas cresçam demais.', 'Aquece o solo para que as sementes germinem.'],
+                answer: 'Adiciona matéria orgânica (húmus) que melhora a estrutura e retém água e nutrientes.',
+                explanation: 'O húmus, resultado da decomposição de matéria orgânica, é essencial para enriquecer o solo, tornando-o mais poroso, capaz de reter água e fornecer um estoque constante de nutrientes para as plantas.',
+                points: 30
+            },
+            {
+                question: 'Se não houvesse decomposição na natureza, o que aconteceria com os nutrientes presentes nos seres vivos mortos?',
+                options: ['Eles desapareceriam completamente.', 'Eles se transformariam em oxigênio.', 'Eles ficariam presos nos corpos mortos e não voltariam para o solo para as plantas usarem.', 'Eles seriam absorvidos diretamente pelo Sol.', 'Eles virariam energia pura.'],
+                answer: 'Eles ficariam presos nos corpos mortos e não voltariam para o solo para as plantas usarem.',
+                explanation: 'Sem a decomposição, os nutrientes essenciais para a vida ficariam retidos nos organismos mortos, impedindo que novas plantas os absorvessem e interrompendo o ciclo da vida.',
+                points: 40
+            },
+            {
+                question: 'Um solo saudável e fértil, com boa atividade de decomposição, geralmente apresenta qual característica?',
+                options: ['Uma cor muito clara, quase branca.', 'Cheiro de terra úmida e a presença de minhocas.', 'Uma camada dura e impermeável.', 'Ausência total de matéria orgânica.', 'Um cheiro forte de produtos químicos.'],
+                answer: 'Cheiro de terra úmida e a presença de minhocas.',
+                explanation: 'Um cheiro característico de terra úmida, a cor escura (devido ao húmus) e a presença de minhocas e outros pequenos animais são ótimos indicadores de um solo com boa atividade de decomposição e, portanto, saudável e fértil.',
+                points: 20
+            },
+            {
+                question: 'Como a decomposição contribui para o ciclo do carbono?',
+                options: ['Ela captura o CO₂ da atmosfera para as plantas.', 'Ela libera o carbono estocado nos seres mortos de volta para a atmosfera como CO₂.', 'Ela transforma o carbono em nitrogênio.', 'Ela armazena todo o carbono no fundo do oceano.', 'Ela cria novas rochas com carbono.'],
+                answer: 'Ela libera o carbono estocado nos seres mortos de volta para a atmosfera como CO₂.',
+                explanation: 'Quando fungos e bactérias decompõem a matéria orgânica de organismos mortos, eles liberam o carbono que estava armazenado neles, em parte como gás carbônico (CO₂), para a atmosfera, mantendo o ciclo.',
+                points: 30
+            },
+            {
+                question: 'A compostagem doméstica é uma prática que imita a decomposição natural para:',
+                options: ['Acelerar o crescimento das plantas em vasos.', 'Produzir eletricidade em casa.', 'Transformar restos orgânicos em adubo rico para jardins e plantas.', 'Eliminar todas as bactérias do solo.', 'Aquecer a água do chuveiro.'],
+                answer: 'Transformar restos orgânicos em adubo rico para jardins e plantas.',
+                explanation: 'A compostagem é o processo de reciclar lixo orgânico (como cascas de frutas, restos de vegetais) transformando-o em húmus, um fertilizante natural que melhora a qualidade do solo para jardins e plantas.',
+                points: 20
+            },
+            {
+                question: 'Qual é um dos princípios mais importantes da sustentabilidade natural, demonstrado pela natureza há bilhões de anos?',
+                options: ['Produzir o máximo de lixo possível.', 'Usar apenas recursos não-renováveis.', 'Reciclar 100% dos materiais e usar apenas energia renovável (do Sol).', 'Eliminar a diversidade de espécies.', 'Consumir mais do que o ambiente pode oferecer.'],
+                answer: 'Reciclar 100% dos materiais e usar apenas energia renovável (do Sol).',
+                explanation: 'A natureza opera em ciclos perfeitos (água, carbono, nitrogênio), onde nada é desperdiçado, e sua energia vem de uma fonte renovável e abundante: o Sol.',
+                points: 40
+            },
+            {
+                question: 'O que significa dizer que um ecossistema está em "equilíbrio ecológico"?',
+                options: ['Que todas as espécies têm o mesmo número de indivíduos.', 'Que não há predadores nem presas no ambiente.', 'Que as populações dos seres vivos se mantêm relativamente estáveis e os fluxos de energia e matéria estão regulados.', 'Que não há nenhuma mudança acontecendo no ecossistema.', 'Que o ecossistema está totalmente congelado.'],
+                answer: 'Que as populações dos seres vivos se mantêm relativamente estáveis e os fluxos de energia e matéria estão regulados.',
+                explanation: 'O equilíbrio ecológico é um estado dinâmico onde as interações entre os seres vivos e o ambiente físico permitem que as populações oscilem dentro de limites saudáveis e o ecossistema funcione de forma estável e sustentável a longo prazo.',
+                points: 30
+            },
+            {
+                question: 'Como a predação (um animal caçar e comer outro) ajuda a manter o equilíbrio ecológico?',
+                options: ['Aumenta muito o número de presas.', 'Diminui o número de predadores.', 'Controla o número de presas, evitando que elas se multipliquem demais e esgotem os recursos.', 'Faz as plantas morrerem mais rápido.', 'Cria mais espaço para a construção de casas.'],
+                answer: 'Controla o número de presas, evitando que elas se multipliquem demais e esgotem os recursos.',
+                explanation: 'Ao caçar, os predadores regulam as populações de suas presas. Isso impede que as presas cresçam em número excessivo e causem um desequilíbrio, por exemplo, consumindo todas as plantas de uma área.',
+                points: 20
+            },
+            {
+                question: 'Qual a principal característica de um recurso natural renovável?',
+                options: ['Ele não pode ser usado nunca.', 'Ele se regenera naturalmente em uma escala de tempo humana.', 'Ele acaba e nunca mais volta.', 'Ele é encontrado apenas no subsolo.', 'Ele é usado para fazer plásticos.'],
+                answer: 'Ele se regenera naturalmente em uma escala de tempo humana.',
+                explanation: 'Recursos renováveis, como a água, o ar, o solo fértil, as florestas e a energia solar, são aqueles que podem se repor ou se regenerar naturalmente em um período de tempo relativamente curto para os humanos, desde que não sejam explorados em excesso.',
+                points: 20
+            },
+            {
+                question: 'Qual das ações humanas abaixo é um exemplo de como podemos desequilibrar um ecossistema?',
+                options: ['Fazer compostagem com restos de comida.', 'Usar energia solar para gerar eletricidade.', 'Desmatar grandes áreas de floresta.', 'Proteger espécies-chave em extinção.', 'Reciclar o lixo em casa.'],
+                answer: 'Desmatar grandes áreas de floresta.',
+                explanation: 'O desmatamento remove os produtores, destrói habitats, afeta os ciclos da água e do carbono, e causa erosão do solo, levando a um grande desequilíbrio ecológico.',
+                points: 20
+            },
+            {
+                question: 'Qual microrganismo é essencial para fazer o pão crescer e ficar fofinho?',
+                options: ['Bactérias anaeróbicas.', 'Algas marinhas.', 'Leveduras (fungos microscópicos).', 'Pequenos vermes.', 'Vírus.'],
+                answer: 'Leveduras (fungos microscópicos).',
+                explanation: 'As leveduras, como a Saccharomyces cerevisiae (fermento biológico), são fungos microscópicos que se alimentam dos açúcares da massa e produzem gás carbônico, criando bolhas que fazem o pão crescer e ficar macio.',
+                points: 10
+            },
+            {
+                question: 'O que as bactérias do iogurte (como Lactobacillus) fazem para transformar o leite em iogurte?',
+                options: ['Aquecem o leite para que ele engrosse.', 'Adicionam açúcar para adoçar o leite.', 'Transformam o açúcar do leite (lactose) em ácido lático, que o deixa azedo e espesso.', 'Removem toda a água do leite.', 'Fazem o leite evaporar e virar pó.'],
+                answer: 'Transformam o açúcar do leite (lactose) em ácido lático, que o deixa azedo e espesso.',
+                explanation: 'As bactérias presentes no iogurte se alimentam da lactose (açúcar do leite) e, através da fermentação, a transformam em ácido lático. Este ácido coagula as proteínas do leite, dando ao iogurte sua textura espessa e sabor levemente azedo.',
+                points: 30
+            },
+            {
+                question: 'Qual o papel dos microrganismos na maturação de queijos como o roquefort ou camembert?',
+                options: ['Apenas endurecer o queijo para que não estrague.', 'Dar cor e umidade ao queijo.', 'Criar sabores, texturas e aromas únicos através de suas atividades.', 'Eliminar todas as proteínas do leite.', 'Transformar o queijo em álcool.'],
+                answer: 'Criar sabores, texturas e aromas únicos através de suas atividades.',
+                explanation: 'Diferentes tipos de bactérias e fungos atuam durante o período de maturação do queijo, quebrando proteínas e gorduras e produzindo uma vasta gama de compostos que conferem a cada queijo seu sabor, aroma e textura característicos e únicos.',
+                points: 30
+            },
+            {
+                question: 'Como os microrganismos (ou partes deles) são usados para produzir vacinas?',
+                options: ['Eles causam a doença para que o corpo crie resistência.', 'Eles são injetados vivos no corpo para sempre.', 'São cultivados em laboratório, enfraquecidos ou mortos, para que o corpo aprenda a se defender sem ficar doente.', 'Eles comem as bactérias ruins dentro do corpo.', 'Eles aquecem o sangue para matar os vírus.'],
+                answer: 'São cultivados em laboratório, enfraquecidos ou mortos, para que o corpo aprenda a se defender sem ficar doente.',
+                explanation: 'Os microrganismos (ou partes deles) são cultivados em laboratório e depois processados (mortos ou enfraquecidos) para que o sistema imunológico possa reconhecê-los e aprender a produzir anticorpos, criando imunidade sem que a pessoa desenvolva a doença.',
+                points: 40
+            },
+            {
+                question: 'Qual tipo de microrganismo é usado para produzir etanol (álcool combustível) a partir da cana-de-açúcar?',
+                options: ['Bactérias anaeróbicas que produzem metano.', 'Algas que produzem óleo.', 'Leveduras.', 'Vírus que modificam a cana.', 'Minhocas que comem a cana.'],
+                answer: 'Leveduras.',
+                explanation: 'As leveduras (fungos microscópicos, os mesmos usados no pão e cerveja) realizam a fermentação do açúcar da cana-de-açúcar, transformando-o em etanol, que é usado como biocombustível.',
+                points: 20
+            },
+            {
+                question: 'Qual é o gás produzido por bactérias anaeróbicas (que vivem sem oxigênio) ao decompor restos orgânicos, podendo ser usado como combustível?',
+                options: ['Oxigênio.', 'Gás carbônico.', 'Metano (biogás).', 'Nitrogênio.', 'Vapor d\'água.'],
+                answer: 'Metano (biogás).',
+                explanation: 'Em ambientes sem oxigênio, bactérias anaeróbicas decompõem matéria orgânica (como esterco animal ou lixo orgânico) e liberam metano, que é o principal componente do biogás e pode ser queimado para gerar eletricidade ou calor.',
+                points: 30
+            },
+            {
+                question: 'Uma das grandes vantagens de usar microrganismos na produção de alimentos ou biocombustíveis é:',
+                options: ['Eles são muito caros de se conseguir e manter.', 'Eles trabalham apenas em condições extremas de frio.', 'Eles podem produzir grandes quantidades de produtos rapidamente e de forma eficiente.', 'Eles precisam de muito espaço para crescer e se multiplicar.', 'Eles poluem muito o meio ambiente.'],
+                answer: 'Eles podem produzir grandes quantidades de produtos rapidamente e de forma eficiente.',
+                explanation: 'Os microrganismos se reproduzem e metabolizam em alta velocidade, permitindo a produção rápida e em grande escala de substâncias úteis de maneira eficiente e, muitas vezes, mais sustentável.',
+                points: 20
+            },
+            {
+                question: 'O que significa a ideia de "biomimetismo", inspirada nos princípios da sustentabilidade natural?',
+                options: ['Copiar as cores dos animais para pintar carros.', 'Imitar as soluções e processos da natureza para criar tecnologias e produtos sustentáveis.', 'Plantar apenas um tipo de planta em grandes áreas.', 'Destruir a natureza para construir cidades modernas.', 'Alimentar os animais com produtos químicos.'],
+                answer: 'Imitar as soluções e processos da natureza para criar tecnologias e produtos sustentáveis.',
+                explanation: 'Biomimetismo é a prática de observar e aprender com as soluções desenvolvidas pela natureza ao longo de bilhões de anos de evolução para resolver problemas humanos de forma mais eficiente e sustentável.',
+                points: 40
+            },
+            {
+                question: 'Quais são os principais decompositores em uma teia alimentar urbana?',
+                options: ['Carros e ônibus.', 'Prédios e ruas.', 'Bactérias, fungos e insetos que vivem no solo e em restos orgânicos.', 'Humanos e seus animais de estimação.', 'Luzes da cidade e poluição.'],
+                answer: 'Bactérias, fungos e insetos que vivem no solo e em restos orgânicos.',
+                explanation: 'Mesmo em ambientes urbanos, os decompositores essenciais são microrganismos como bactérias e fungos, além de insetos (como larvas de moscas, baratas, formigas) e vermes, que se alimentam de lixo orgânico, folhas caídas e animais mortos.',
+                points: 20
+            },
+            {
+                question: 'Uma cadeia alimentar terrestre sempre começa com um __________ e termina, geralmente, com um __________ .',
+                options: ['Consumidor primário; decompositor.', 'Produtor; predador de topo.', 'Decompositor; consumidor secundário.', 'Predador de topo; produtor.', 'Consumidor secundário; decompositor.'],
+                answer: 'Produtor; predador de topo.',
+                explanation: 'A base de qualquer cadeia alimentar são os produtores (plantas, algas) que criam a energia. O fluxo de energia segue através dos consumidores e geralmente culmina em um predador que não tem predadores naturais (predador de topo) antes que os decompositores ajam sobre ele.',
+                points: 30
+            }
+        ];
+
+
+        // --- FUNÇÕES GERAIS E DE TELA ---
+        function showScreen(screenToShow) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function toggleButtonLoader(button, show) {
+            const buttonText = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (buttonText && loader) {
+                buttonText.style.display = show ? 'none' : 'inline';
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+            button.disabled = show;
+        }
+
+        async function callAppsScript(action, data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8', },
+                    body: JSON.stringify({ action, ...data })
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro ao contatar o Apps Script:", error);
+                return { status: 'error', message: 'Falha de comunicação. Verifique a publicação do script e sua conexão.' };
+            }
+        }
+        
+        function capitalizeName(name) {
+            return name.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function handleSuccessfulLogin(userData) {
+            const firstName = userData.name.split(' ')[0];
+            loggedInUser = { ...userData, firstName };
+            sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            playerFirstNameEl.textContent = firstName;
+            showScreen(videoScreen);
+        }
+
+        // --- LÓGICA DE LOGIN E CADASTRO ---
+        loginButton.addEventListener('click', async () => {
+            const code = loginCodeInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            loginMessage.textContent = '';
+            if (!code || !password) {
+                loginMessage.textContent = 'Preencha o código e a senha.';
+                return;
+            }
+            toggleButtonLoader(loginButton, true);
+            const result = await callAppsScript('login', { code, password });
+            toggleButtonLoader(loginButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: result.name, code: code, turma: result.turma });
+            } else if (result.status === 'not_found') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerCodeInput.value = code;
+                registerCodeInput.removeAttribute('readonly');
+            } else {
+                loginMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+        
+        goToRegisterButton.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerCodeInput.removeAttribute('readonly');
+            registerCodeInput.value = '';
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const rawName = registerNameInput.value.trim();
+            const turma = registerClassInput.value;
+            const code = registerCodeInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            registerMessage.textContent = '';
+            if (!rawName || !turma || !code || !password) {
+                registerMessage.textContent = 'Todos os campos são obrigatórios.';
+                return;
+            }
+            const name = capitalizeName(rawName);
+            toggleButtonLoader(registerButton, true);
+            const data = { name, turma, code, password };
+            const result = await callAppsScript('register', data);
+            toggleButtonLoader(registerButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: name, code: code, turma: turma });
+            } else {
+                registerMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+
+        backToLoginButton.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        loginCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        registerPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerNameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+
+        window.addEventListener('load', () => {
+            const user = sessionStorage.getItem('loggedInUser');
+            if (user) {
+                loggedInUser = JSON.parse(user);
+                playerFirstNameEl.textContent = loggedInUser.firstName;
+                showScreen(videoScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+            updateScoreDisplay();
+        });
+        
+        // --- LÓGICA DO VÍDEO ---
+        let player;
+        let progressCheckInterval;
+        let maxWatchedTime = 0;
+
+        function updateScoreDisplay() {
+            document.querySelectorAll('.score-display').forEach(el => el.textContent = score);
+        }
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: '2WZ8P-RYJ3g',
+                playerVars: { 'playsinline': 1, 'rel': 0, 'controls': 1 },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerReady(event) {
+            maxWatchedTime = 0;
+            videoPointsInvalidated = false;
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                clearInterval(progressCheckInterval); 
+                progressCheckInterval = setInterval(() => {
+                    const currentTime = player.getCurrentTime();
+                    const duration = player.getDuration();
+                    const isMuted = player.isMuted();
+                    const playbackRate = player.getPlaybackRate();
+                    const scoreTextEl = videoScreen.querySelector('.score-display').parentElement;
+
+                    if (currentTime > maxWatchedTime + 1.5) {
+                        player.seekTo(maxWatchedTime, true);
+                    } else if (currentTime > maxWatchedTime) {
+                        maxWatchedTime = currentTime;
+                    }
+                    
+                    if (isMuted || playbackRate !== 1) {
+                        videoPointsInvalidated = true;
+                    }
+
+                    if(videoPointsInvalidated) {
+                        score = 0;
+                        scoreTextEl.classList.add('text-red-500');
+                    } else if (duration > 0) {
+                        const potentialScore = (maxWatchedTime / duration) * 1000;
+                        score = Math.floor(potentialScore / 10) * 10;
+                        scoreTextEl.classList.remove('text-red-500');
+                    }
+                    updateScoreDisplay();
+
+                    if ((maxWatchedTime / duration) >= 0.9) {
+                        if (continueBtn.disabled) {
+                            continueBtn.disabled = false;
+                            continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    }
+                }, 500);
+            } else {
+                clearInterval(progressCheckInterval);
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            if (!continueBtn.disabled) {
+                showScreen(gameScreen);
+                startGame();
+            }
+        });
+
+        skipVideoBtn.addEventListener('click', () => {
+            score = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            startGame();
+        });
+
+        // --- LÓGICA DO QUIZ ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            if(player && typeof player.stopVideo === 'function') {
+                player.stopVideo();
+            }
+            currentQuestionIndex = 0;
+            shuffledQuestions = shuffleArray([...questions]);
+            startTime = new Date();
+            updateScoreDisplay();
+            displayNextQuestion();
+        }
+
+        function displayNextQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                endGame(true); // Finaliza o jogo se todas as questões foram respondidas
+                return;
+            }
+
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionContainer.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'w-full', 'bg-white/10', 'text-white', 'text-lg', 'sm:text-xl', 'font-bold', 'py-4', 'px-2', 'rounded-xl', 'shadow-lg', 'border-violet-400', 'hover:bg-violet-500/30');
+                button.addEventListener('click', handleAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(e) {
+            const selectedOption = e.target.textContent;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+            const explanation = currentQuestion.explanation;
+
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                score += currentQuestion.points;
+                showFeedback(`+${currentQuestion.points} Pontos! 🎉`, explanation, true);
+                e.target.classList.remove('bg-white/10', 'border-violet-400', 'hover:bg-violet-500/30');
+                e.target.classList.add('bg-green-500', 'border-green-700', 'text-white');
+            } else {
+                const wrongFeedbackMsg = `Ops! A resposta certa é "${correctAnswer}".`;
+                showFeedback(wrongFeedbackMsg, explanation, false);
+                 e.target.classList.remove('bg-white/10', 'border-violet-400', 'hover:bg-violet-500/30');
+                e.target.classList.add('bg-red-500', 'border-red-700', 'text-white');
+            }
+            
+            updateScoreDisplay();
+            currentQuestionIndex++;
+        }
+
+        function showFeedback(message, explanation, isCorrect) {
+            feedbackEl.innerHTML = `
+                <strong class="block text-3xl mb-2">${message}</strong>
+                <span class="text-xl mt-2 block font-normal">${explanation}</span>
+                <button id="feedback-continue-btn" class="mt-6 w-full bg-white/20 text-white font-bold py-3 rounded-xl hover:bg-white/30 transition option-button border-white/30">Continuar →</button>
+            `;
+            
+            const colorClass = isCorrect ? 'bg-gradient-to-br from-green-400 to-emerald-600' : 'bg-gradient-to-br from-red-400 to-rose-600';
+            feedbackEl.className = `fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl w-11/12 max-w-sm text-center transition-all duration-300 ease-in-out ${colorClass} opacity-0 scale-90`;
+            
+            feedbackEl.classList.remove('pointer-events-none');
+            
+            requestAnimationFrame(() => {
+                feedbackEl.classList.remove('opacity-0', 'scale-90');
+            });
+
+            const hideAndContinue = () => {
+                feedbackEl.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                setTimeout(displayNextQuestion, 300); // Wait for animation
+            };
+
+            document.getElementById('feedback-continue-btn').addEventListener('click', hideAndContinue, { once: true });
+        }
+        
+        function getMotivationalMessage(finalScore) {
+            if (finalScore >= 1000) {
+                return "Excelente, " + loggedInUser.firstName + "! Você domina a ciência! 🏆";
+            } else if (finalScore >= 500) {
+                return "Muito bem, " + loggedInUser.firstName + "! Continue praticando para ficar ainda melhor. 👍";
+            } else {
+                return "Não desista, " + loggedInUser.firstName + "! Cada tentativa é um passo para aprender mais. ✨";
+            }
+        }
+        
+        // --- LÓGICA DE FIM DE JOGO E RANKING ---
+        function resetGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            videoPointsInvalidated = false;
+            maxWatchedTime = 0;
+            startTime = null;
+
+            updateScoreDisplay();
+            
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                player.stopVideo();
+            }
+            
+            continueBtn.disabled = true;
+            continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            videoScreen.querySelector('.score-display').parentElement.classList.remove('text-red-500');
+
+            showScreen(videoScreen);
+        }
+
+        async function endGame(allQuestionsAnswered = false) {
+            let finalScore = score;
+            bonusMessageEl.textContent = '';
+            
+            if (allQuestionsAnswered){
+                 finalScore += 500; // Bônus por terminar todas as questões
+                 bonusMessageEl.textContent = `+500 pontos de bônus por terminar o jogo!`;
+            }
+
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - startTime) / 1000);
+            
+            showScreen(endScreen);
+            endScreenContent.classList.remove('hidden');
+            playAgainButton.classList.remove('hidden');
+            backFromRankingButton.classList.add('hidden');
+            document.getElementById('final-score').textContent = finalScore;
+            finalMessageEl.textContent = getMotivationalMessage(finalScore);
+            
+            const result = await callAppsScript('saveScoreAndGetRanking', { 
+                fullName: loggedInUser.name, 
+                turma: loggedInUser.turma, 
+                score: finalScore, 
+                time: timeSpent,
+                nomeDoJogo: NOME_DESTE_JOGO,
+                code: loggedInUser.code
+            });
+            
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking, loggedInUser.code);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+        
+        async function displayRanking() {
+            showScreen(endScreen);
+            endScreenContent.classList.add('hidden');
+            playAgainButton.classList.add('hidden');
+            backFromRankingButton.classList.remove('hidden');
+
+            const result = await callAppsScript('getRanking', { nomeDoJogo: NOME_DESTE_JOGO });
+            if (result.status === 'success') {
+                const userCode = loggedInUser ? loggedInUser.code : null;
+                populateRankingTable(result.ranking, userCode);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+
+        viewRankingButton.addEventListener('click', displayRanking);
+        
+        backFromRankingButton.addEventListener('click', () => {
+            showScreen(loginScreen);
+        });
+
+        function populateRankingTable(ranking, currentUserCode) {
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = '';
+            if(!ranking || ranking.length === 0){
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center">Ainda não há pontuações. Seja o primeiro!</td></tr>`;
+                return;
+            }
+            ranking.forEach((entry, index) => {
+                const isCurrentUser = currentUserCode && entry.code === currentUserCode;
+                const row = `
+                    <tr class="border-b border-white/10 ${isCurrentUser ? 'bg-yellow-500/30' : ''}">
+                        <td class="p-2 font-bold">${index + 1}</td>
+                        <td class="p-2">${entry.name}</td>
+                        <td class="p-2">${entry.score}</td>
+                        <td class="p-2">${entry.turma}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        playAgainButton.addEventListener('click', resetGame);
+
+    </script>
+</body>
+</html>
